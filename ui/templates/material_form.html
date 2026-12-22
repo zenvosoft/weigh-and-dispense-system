@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.Editing}}Edit material{{else}}Add a material{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}{{input .D.F "minus" "Tolerance below the target, %" "number" "required" "step=any" "min=0.001" "max=50"}}{{input .D.F "plus" "Tolerance above the target, %" "number" "required" "step=any" "min=0.001" "max=50"}}{{input .D.F "assay" "Reference content, %" "number" "step=any" "min=0" "max=200"}}{{input .D.F "allergens" "Allergens, with commas between them" "text" "maxlength=200"}}{{input .D.F "care" "Protection for the operator" "text" "maxlength=200"}}</div>
+{{checkbox .D.F "critical" "A second person checks every container"}}{{if .D.Editing}}{{checkbox .D.F "active" "In use"}}{{end}}
+<p class="hint">With a reference content, the weight is corrected for each lot: target × reference content ÷ content of the lot. Leave it empty for materials that are weighed as they are. New tolerances apply to new orders.</p>
+<div class="actions"><button type="submit">Save</button><a href="/materials">Cancel</a></div></form>
+{{end}}

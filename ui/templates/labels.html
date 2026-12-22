@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="page-head no-print"><h1>{{.Title}}</h1><div class="actions"><button type="button" data-print>Print</button>{{if .D.Next}}<a class="button ghost" href="{{.D.Next}}">Next ingredient</a>{{end}}<a class="button ghost" href="{{.D.Back}}">Back</a></div></div>
+<div class="labels">{{range .D.Labels}}<article class="label">{{if $.D.Site}}<small>{{$.D.Site}}</small>{{end}}<strong>{{.Head}}</strong><strong class="amount">{{.Big}}</strong>{{.Bars}}<b>{{.Code}}</b>{{range .Lines}}<p>{{.}}</p>{{end}}</article>{{end}}</div>
+{{end}}

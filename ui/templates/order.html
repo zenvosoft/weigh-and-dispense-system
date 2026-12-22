@@ -1,0 +1,15 @@
+{{define "content"}}{{$d := .D}}{{$o := .D.Order}}{{$weigh := or (eq $o.Status "open") (eq $o.Status "weighing") (eq $o.Status "adding") (eq $o.Status "ready")}}
+<div class="page-head"><h1>Batch {{$o.Batch}} {{template "orderstate" $o}}</h1><div class="actions">{{if and (or (eq $o.Status "ready") (eq $o.Status "adding")) (can $ "operator")}}<a class="button" href="/orders/{{$o.ID}}/add">Add to the mixer</a>{{end}}<a class="button ghost" href="/orders/{{$o.ID}}/sheet">Batch sheet</a></div></div>
+<p>{{$d.W $o.Size}} of {{$o.Recipe}}, version {{$o.Version}}. Weigh on {{date $o.Due}}. <span class="hint">{{$o.Number}}, ordered by {{$o.By}}{{if not $o.DoneAt.IsZero}}, done {{datetime $o.DoneAt}}{{end}}</span></p>
+{{if $o.Note}}<p class="notice note">{{$o.Note}}</p>{{end}}
+<ol class="lines">{{range .D.Lines}}{{$l := .}}<li class="line{{if .Need.Done}} done{{end}}">
+<div class="line-head"><div><h2>{{$d.Inc .Index}}. {{.Material.Label}}</h2><p>Target <strong>{{$d.W .Line.Target}}</strong> <span class="hint">({{$d.W .Line.Low}} to {{$d.W .Line.High}}{{if .Line.Assay}}, at {{num .Line.Assay}} % content{{end}})</span></p>
+<p class="tags">{{if .Line.Critical}}{{badge "warn" "Second check"}} {{end}}{{range .Material.Allergens}}{{badge "info" .}} {{end}}</p></div>
+<div class="line-side">{{if .Need.Done}}<strong>{{$d.W .Need.Counts}}</strong><br>{{$d.Off .Off}}{{else}}{{if .Need.Counts}}<span>{{$d.W .Need.Left}} left</span><br>{{end}}{{if and $weigh (can $ "operator")}}{{if .Open}}<a class="button" href="/parts/{{.Open}}">Continue</a>{{else}}<a class="button" href="/orders/{{$o.ID}}/weigh/{{.Index}}">Weigh</a>{{end}}{{end}}{{end}}</div></div>
+{{if .Short}}<p>{{badge "bad" "Stock missing"}} Usable stock is {{$d.W .Stock}}.</p>{{end}}
+{{if .Parts}}<ul class="parts">{{range .Parts}}<li><a href="/parts/{{.Part.ID}}">{{.Part.Number}}</a> <span>{{if .Part.Holds}}{{.Scale.Show .Part.Net}}{{end}}</span> <span>lot {{.Lot.Number}}</span> {{template "partstate" .Part}}</li>{{end}}</ul>{{end}}</li>{{end}}</ol>
+<p class="hint">{{if $o.Sequence}}The ingredients are added in this order.{{else}}The ingredients may be added in any order.{{end}} They may be weighed in any order.</p>
+{{if .D.Voided}}<h2>Void containers</h2><div class="table-wrap"><table><thead><tr><th>Container</th><th>Material</th><th class="num">Net</th><th>Reason</th></tr></thead><tbody>{{range .D.Voided}}<tr><td><a href="/parts/{{.Part.ID}}">{{.Part.Number}}</a></td><td>{{.Material.Label}}</td><td class="num">{{if .Part.Net}}{{$d.W .Part.Net}}{{else}}–{{end}}</td><td>{{.Part.VoidReason}}<br><span class="hint">{{.Part.VoidBy}}</span></td></tr>{{end}}</tbody></table></div>{{end}}
+{{if and (ne $o.Status "done") (ne $o.Status "cancelled") (can $ "supervisor")}}<details class="card"><summary>Cancel this order</summary><p class="hint">Possible when all containers of the order are void.</p><form method="post" action="/orders/{{$o.ID}}/cancel" class="inline">{{csrf $}}<input name="reason" placeholder="Reason" aria-label="Reason" maxlength="200" required><button type="submit" class="danger">Cancel order</button></form></details>{{end}}
+{{template "history" .D.Events}}
+{{end}}

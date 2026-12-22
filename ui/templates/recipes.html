@@ -1,0 +1,6 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Recipes</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/recipes/new">Add a recipe</a></div>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code or name" aria-label="Search"><button type="submit">Filter</button></form>
+<div class="table-wrap"><table><thead><tr><th>Recipe</th><th class="num">Version</th><th class="num">Batch size</th><th class="num">Ingredients</th><th>Order of adding</th></tr></thead><tbody>{{range .D.Rows}}<tr{{if not .Recipe.Active}} class="off"{{end}}><td><a href="/recipes/{{.Recipe.ID}}">{{.Recipe.Label}}</a> {{if not .Recipe.Active}}{{badge "muted" "Not in use"}}{{end}}</td><td class="num">{{.Recipe.Version}}</td><td class="num">{{$d.W .Recipe.Size}}</td><td class="num">{{len .Recipe.Lines}}</td><td>{{if .Recipe.Sequence}}Fixed{{else}}Free{{end}}</td></tr>{{else}}<tr><td colspan="5" class="empty">No recipes found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

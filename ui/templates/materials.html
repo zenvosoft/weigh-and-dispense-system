@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Materials</h1>{{if can $ "supervisor"}}<div class="actions"><a class="button" href="/materials/new">Add a material</a></div>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code, name, allergen" aria-label="Search"><button type="submit">Filter</button></form>
+<div class="table-wrap"><table><thead><tr><th>Material</th><th class="num">Tolerance</th><th class="num">Reference content</th><th>Allergens</th><th>Second check</th><th></th></tr></thead><tbody>{{range .D.Rows}}<tr{{if not .Active}} class="off"{{end}}><td><strong>{{.Code}}</strong> {{.Name}} {{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td><td class="num nowrap">−{{num .Minus}} / +{{num .Plus}} %</td><td class="num">{{if .Assay}}{{num .Assay}} %{{else}}–{{end}}</td><td>{{join .Allergens ", "}}</td><td>{{if .Critical}}Yes{{else}}No{{end}}</td><td class="nowrap"><a href="/lots?material={{.ID}}">Lots</a>{{if can $ "supervisor"}} · <a href="/materials/{{.ID}}/edit">Edit</a>{{end}}</td></tr>{{else}}<tr><td colspan="6" class="empty">No materials found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

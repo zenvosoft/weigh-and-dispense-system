@@ -1,0 +1,38 @@
+{{define "content"}}{{$d := .D}}{{$p := .D.Part}}{{$s := .D.Scale}}
+<p class="crumb"><a href="/orders/{{.D.Order.ID}}">Batch {{.D.Order.Batch}}</a></p>
+<div class="page-head"><h1>{{.D.Material.Label}} <span class="nowrap">{{$p.Number}}</span> {{template "partstate" $p}}</h1>{{if $p.Holds}}<div class="actions"><a class="button{{if eq $p.Status "added"}} ghost{{end}}" href="/parts/{{$p.ID}}/label">Label</a></div>{{end}}</div>
+{{if ne $p.Status "void"}}<ol class="steps"><li class="ok">Material and booth</li><li class="{{if eq $p.Status "started"}}now{{else}}ok{{end}}">Empty container</li><li class="{{if eq $p.Status "tared"}}now{{else if $p.Holds}}ok{{end}}">Fill</li>{{if .D.Line.Critical}}<li class="{{if eq $p.Status "weighed"}}now{{else if $p.Holds}}ok{{end}}">Second check</li>{{end}}<li class="{{if eq $p.Status "ready"}}now{{else if eq $p.Status "added"}}ok{{end}}">Label</li></ol>{{end}}
+{{if and .D.Material.Care (not $p.Holds)}}<p class="notice"><strong>Protection:</strong> {{.D.Material.Care}}</p>{{end}}
+<div class="grid two">
+{{if and (eq $p.Status "started") (can $ "operator")}}
+<form method="post" action="/parts/{{$p.ID}}/tare" class="card guide">{{csrf $}}<h2>Put the empty container on the scale</h2>{{formerror .D.F}}
+{{if not .D.ScaleOpt}}<p>Booth {{.D.Booth.Code}} has no scale. <a href="/equipment">Booths and scales</a></p>{{end}}
+{{choose .D.F "scale_id" "Scale" .D.ScaleOpt "required"}}
+<div id="live" data-refresh="2">{{range .D.Scales}}{{if .Scale.Connected}}<p>{{.Scale.Code}} shows <strong>{{if .Scale.LiveAt.IsZero}}nothing{{else}}{{.Scale.Show .Scale.Live}}</strong> <span class="hint">{{if not .Scale.LiveStable}}not stable, {{end}}{{clock .Scale.LiveAt}}</span>{{end}}</p>{{end}}{{end}}</div>
+{{input .D.F "value" "Weight of the empty container, in the unit of the scale" "number" "step=any" "min=0" "inputmode=decimal"}}
+<div class="actions"><button type="submit" class="big">Save tare</button>{{if .D.HasLive}}<button type="submit" name="from" value="scale" class="ghost">Take from the scale</button>{{end}}</div></form>
+{{else if and (eq $p.Status "tared") (can $ "operator")}}
+<form method="post" action="/parts/{{$p.ID}}/weigh" class="card guide">{{csrf $}}<h2>Fill the container</h2>
+<p class="big-w">{{$s.Show .D.Aim.Target}}</p><p>From {{$s.Show .D.Aim.Low}} to {{$s.Show .D.Aim.High}} net</p>
+{{if $s.Connected}}<div id="live" data-refresh="2" class="gauge {{.D.G.State}}">{{if .D.Fresh}}<p class="big-w now-w">{{$s.Show .D.LiveNet}}</p>{{template "bar" .D.G}}<p class="say">{{.D.G.Text}}</p>{{else}}<p class="say">Waiting for a stable weight from {{$s.Code}}.</p>{{end}}</div>
+{{else}}<p>The scale must show <strong>{{$s.Show .D.GrossAim}}</strong> with the container of {{$s.Show $p.Tare}}.</p>{{end}}
+{{formerror .D.F}}
+{{if not $s.Connected}}{{input .D.F "value" (printf "Weight with the container, %s" $s.Unit) "number" "step=any" "min=0" "required" "inputmode=decimal" "autofocus"}}{{end}}
+{{if .D.Sticks}}<p>{{badge "warn" "Several containers"}} The amount does not fit on scale {{$s.Code}} at once.</p>{{end}}
+{{checkbox .D.F "more" "Not the full amount: another container follows"}}
+<div class="actions">{{if $s.Connected}}<button type="submit" name="from" value="scale" class="big">Take the weight</button>{{else}}<button type="submit" class="big">Save weight</button>{{end}}</div></form>
+{{else if and (eq $p.Status "weighed") (can $ "operator")}}
+<form method="post" action="/parts/{{$p.ID}}/verify" class="card guide">{{csrf $}}<h2>Second check</h2>{{formerror .D.F}}
+<p>A person other than {{$p.WeighedBy}} looks at container, material and weight, and scans both labels.</p>
+{{input .D.F "label" "Label of the container" "text" "required" "maxlength=40" "autocomplete=off"}}{{input .D.F "lot" "Lot on the material" "text" "required" "maxlength=40" "autocomplete=off"}}
+<button type="submit" class="big">All correct</button></form>
+{{else if eq $p.Status "ready"}}<section class="card guide"><h2>Put the label on the container</h2><p class="big-w">{{$s.Show $p.Net}}</p><p>{{if .D.Need.Done}}The ingredient is complete.{{else}}{{.D.W .D.Need.Left}} of this ingredient is still missing.{{end}}</p><div class="actions"><a class="button" href="/parts/{{$p.ID}}/label">Print the label</a><a class="button ghost" href="/orders/{{.D.Order.ID}}">Next ingredient</a></div></section>
+{{else if eq $p.Status "void"}}<section class="card"><h2>Void</h2><p>{{$p.VoidReason}}</p><p class="hint">{{$p.VoidBy}}{{if $p.Net}}. {{.D.W $p.Net}} {{if $p.Back}}went back to the lot{{else}}was discarded{{end}}.{{end}}</p></section>{{end}}
+<section class="card"><h2>Details</h2><dl class="facts"><dt>Lot</dt><dd><a href="/lots/{{.D.Lot.ID}}">{{.D.Lot.Number}}</a>{{if .D.Lot.Place}}, {{.D.Lot.Place}}{{end}}{{if $p.Reason}}<br><span class="hint">Not the first to expire: {{$p.Reason}}</span>{{end}}</dd><dt>Booth</dt><dd>{{.D.Booth.Label}}</dd>{{if $s.ID}}<dt>Scale</dt><dd>{{$s.Label}}</dd><dt>Tare</dt><dd>{{$s.Show $p.Tare}}</dd>{{end}}
+{{if $p.Gross}}<dt>Gross</dt><dd>{{$s.Show $p.Gross}}</dd><dt>Net</dt><dd><strong>{{$s.Show $p.Net}}</strong>, {{if $p.Live}}from the scale{{else}}typed{{end}}</dd>{{end}}
+{{if and .D.Line.Assay (ne .D.Aim.Factor 1.0)}}<dt>Content</dt><dd>{{num .D.Lot.Assay}} %, reference {{num .D.Line.Assay}} %: amount × {{printf "%.4f" .D.Aim.Factor}}{{if $p.Counts}}<br>counts as {{.D.W $p.Counts}}{{end}}</dd>{{end}}
+<dt>Started</dt><dd>{{datetime $p.StartedAt}}, {{$p.StartedBy}}</dd>{{if $p.WeighedBy}}<dt>Weighed</dt><dd>{{datetime $p.WeighedAt}}, {{$p.WeighedBy}}</dd>{{end}}{{if $p.CheckedBy}}<dt>Checked</dt><dd>{{datetime $p.CheckedAt}}, {{$p.CheckedBy}}</dd>{{end}}{{if $p.AddedBy}}<dt>Added</dt><dd>{{datetime $p.AddedAt}}, {{$p.AddedBy}}</dd>{{end}}</dl>
+{{if .D.Material.Allergens}}<p>Contains {{join .D.Material.Allergens ", "}}.</p>{{end}}</section></div>
+{{if and (ne $p.Status "void") (ne $p.Status "added") (can $ (.D.VoidRole))}}<details class="card"><summary>Void this container</summary><form method="post" action="/parts/{{$p.ID}}/void">{{csrf $}}<div class="field"><label for="f-reason">Reason</label><input id="f-reason" name="reason" maxlength="200" required></div>{{if $p.Holds}}<label class="check"><input type="checkbox" name="back" value="on"> The material went back into lot {{.D.Lot.Number}}</label><p class="hint">Without the tick the material counts as discarded.</p>{{end}}<button type="submit" class="danger">Void container</button></form></details>{{end}}
+{{end}}
+{{define "bar"}}<svg class="bar" viewBox="0 0 1000 60" preserveAspectRatio="none" role="img" aria-label="{{.Text}}"><rect class="all" width="1000" height="60"/><rect class="band" x="{{.Low}}" width="{{.Band}}" height="60"/><rect class="fill" y="12" width="{{.Now}}" height="36"/><rect class="aim" x="{{.Target}}" width="3" height="60"/></svg>{{end}}

@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1>Settings</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D}}
+<div class="form-grid">{{input .D "site" "Name on the labels" "text" "maxlength=60"}}{{input .D "check_hours" "A scale check is valid for, hours" "number" "required" "min=1" "max=9000"}}{{input .D "clean_hours" "An unused booth stays clean for, hours" "number" "required" "min=1" "max=2000"}}{{input .D "live_seconds" "A weight from a scale is usable for, seconds" "number" "required" "min=1" "max=120"}}{{input .D "warn_days" "List lots that expire within, days" "number" "required" "min=0" "max=730"}}</div>
+<p class="hint">These are starting values. Take yours from your own quality rules.</p>
+<button type="submit">Save</button></form>
+{{end}}

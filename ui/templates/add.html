@@ -1,0 +1,10 @@
+{{define "content"}}{{$d := .D}}{{$o := .D.Order}}
+<p class="crumb"><a href="/orders/{{$o.ID}}">Batch {{$o.Batch}}</a></p>
+<div class="page-head"><h1>Add to the mixer {{template "orderstate" $o}}</h1></div>
+{{if or (eq $o.Status "ready") (eq $o.Status "adding")}}<form method="post" class="card guide">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "label" "Scan the label before you tip the container in" "text" "required" "maxlength=40" "autocomplete=off" "autofocus"}}<button type="submit" class="big">Check</button></form>
+{{else if eq $o.Status "done"}}<p class="notice good">All {{.D.Total}} containers are added.</p>
+{{else}}<p class="notice">The batch is not complete. Nothing may be added yet.</p>{{end}}
+<p>{{.D.Added}} of {{.D.Total}} containers added.{{if $o.Sequence}} The order below is fixed.{{end}}</p>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Ingredient</th><th>Container</th><th class="num">Net</th><th>State</th></tr></thead><tbody>{{range .D.Lines}}{{$l := .}}{{range .Parts}}<tr{{if eq .Part.Status "added"}} class="off"{{end}}><td>{{$d.Inc $l.Index}}</td><td>{{$l.Material.Label}}</td><td class="nowrap">{{.Part.Number}}</td><td class="num">{{if .Part.Holds}}{{.Scale.Show .Part.Net}}{{end}}</td><td>{{template "partstate" .Part}}{{if .Part.AddedBy}}<br><span class="hint">{{clock .Part.AddedAt}}, {{.Part.AddedBy}}</span>{{end}}</td></tr>{{else}}<tr><td>{{$d.Inc $l.Index}}</td><td>{{$l.Material.Label}}</td><td colspan="3">not weighed</td></tr>{{end}}{{end}}</tbody></table></div>
+{{end}}

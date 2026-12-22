@@ -1,0 +1,15 @@
+{{define "content"}}{{$d := .D}}{{$v := .D.V}}{{$l := .D.V.Line}}
+<p class="crumb"><a href="/orders/{{.D.Order.ID}}">Batch {{.D.Order.Batch}}</a></p>
+<h1>{{$v.Material.Label}}</h1>
+<ol class="steps"><li class="now" aria-current="step">Material and booth</li><li>Empty container</li><li>Fill</li>{{if $l.Critical}}<li>Second check</li>{{end}}<li>Label</li></ol>
+{{if $v.Material.Care}}<p class="notice"><strong>Protection:</strong> {{$v.Material.Care}}</p>{{end}}
+<div class="grid two"><form method="post" class="card guide">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "lot" "Scan the lot on the material" "text" "required" "maxlength=40" "autocomplete=off" "autofocus"}}
+{{choose .D.F "booth_id" "Booth" .D.Booths "required"}}
+{{input .D.F "reason" "Reason, only if another lot expires first" "text" "maxlength=200"}}
+<div class="actions"><button type="submit" class="big">Check</button><a href="/orders/{{.D.Order.ID}}">Back</a></div></form>
+<section class="card"><h2>Needed</h2><p class="big-w">{{.D.W $v.Need.Left}}</p><p class="hint">{{if $v.Need.Counts}}{{.D.W $v.Need.Counts}} of {{.D.W $l.Target}} is weighed.{{else}}Limits {{.D.W $l.Low}} to {{.D.W $l.High}}.{{end}}{{if $l.Assay}} At a content of {{num $l.Assay}} %. The amount is corrected for the lot after the scan.{{end}}</p>
+{{if .D.HasLot}}<h2>Take first</h2><p><strong>{{.D.Lot.Number}}</strong>{{if .D.Lot.Place}}, place {{.D.Lot.Place}}{{end}}<br>{{.D.W .D.Lot.OnHand}} in stock{{if not .D.Lot.Expiry.IsZero}}, expires {{date .D.Lot.Expiry}}{{end}}</p>
+{{if gt (len $v.Lots) 1}}<h2>Then</h2><ul class="plain">{{range $i, $x := $v.Lots}}{{if and $i (lt $i 5)}}<li>{{$x.Number}}, {{$d.W $x.OnHand}}{{if not $x.Expiry.IsZero}}, {{date $x.Expiry}}{{end}}</li>{{end}}{{end}}</ul>{{end}}
+{{else}}<p>{{badge "bad" "No usable lot"}} Lots in quarantine, blocked and expired lots cannot be weighed.</p>{{end}}</section></div>
+{{end}}

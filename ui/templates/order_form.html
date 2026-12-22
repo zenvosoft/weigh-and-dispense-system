@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>Order a batch</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+{{if not .D.Recipes}}<p>There is no active recipe. <a href="/recipes/new">Add one</a> first.</p>{{end}}
+<div class="form-grid">{{choose .D.F "recipe_id" "Recipe" .D.Recipes "required"}}{{input .D.F "batch" "Batch number" "text" "required" "maxlength=40" "autocomplete=off"}}{{input .D.F "size" "Batch size, kg" "number" "required" "step=any" "min=0.001"}}{{input .D.F "due" "Weigh on" "date" "required"}}{{input .D.F "note" "Note" "text" "maxlength=300"}}</div>
+<p class="hint">Every ingredient is multiplied by the batch size ÷ the size of the recipe. The order keeps today's recipe and tolerances, even if they change later.</p>
+<div class="actions"><button type="submit">Save</button><a href="/orders">Cancel</a></div></form>
+{{end}}

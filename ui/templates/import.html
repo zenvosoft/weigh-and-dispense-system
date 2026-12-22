@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Import lots</h1>
+<form method="post" enctype="multipart/form-data" class="card">{{csrf $}}{{formerror .D}}
+<p>One line per lot: material, lot, kg, expiry, content, place. The last three may be left out. A first line that starts with “material” is skipped.</p>
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv,text/plain"></div>
+{{textarea .D "text" "Or paste the lines" "placeholder=FLOUR, L-2041, 500, 2027-03-31, , A-01"}}
+<p class="hint">All lots start in quarantine. One wrong line stops the whole import.</p>
+<div class="actions"><button type="submit">Import</button><a href="/lots">Cancel</a></div></form>
+{{end}}

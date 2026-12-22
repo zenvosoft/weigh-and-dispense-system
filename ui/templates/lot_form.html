@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.Editing}}Edit lot {{.D.Number}}{{else}}Receive a lot{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{if not .D.Editing}}{{choose .D.F "material_id" "Material" .D.Materials "required"}}{{input .D.F "number" "Lot number, as on the barcode" "text" "required" "maxlength=40" "autocomplete=off"}}{{input .D.F "received" "Quantity, kg" "number" "required" "step=any" "min=0"}}{{end}}{{input .D.F "expiry" "Last day of use" "date"}}{{input .D.F "assay" "Content from the certificate, %" "number" "step=any" "min=0" "max=200"}}{{input .D.F "place" "Place in the store" "text" "maxlength=60"}}</div>
+{{if and (not .D.Editing) (can $ "supervisor")}}{{checkbox .D.F "released" "Release at once"}}{{end}}
+<p class="hint">{{if .D.Editing}}The content cannot be changed after material has been weighed.{{else}}A new lot is in quarantine until a supervisor releases it.{{end}} Leave the content empty if the material is not corrected by it.</p>
+<div class="actions"><button type="submit">Save</button><a href="/lots">Cancel</a></div></form>
+{{end}}

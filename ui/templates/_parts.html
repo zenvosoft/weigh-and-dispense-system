@@ -1,0 +1,13 @@
+{{define "orderstate"}}{{if eq .Status "open"}}{{badge "muted" .StatusText}}{{else if eq .Status "weighing"}}{{badge "warn" .StatusText}}{{else if or (eq .Status "ready") (eq .Status "adding")}}{{badge "info" .StatusText}}{{else if eq .Status "done"}}{{badge "good" .StatusText}}{{else}}{{badge "muted" .StatusText}}{{end}}{{end}}
+
+{{define "partstate"}}{{if or (eq .Status "ready") (eq .Status "added")}}{{badge "good" .StatusText}}{{else if eq .Status "void"}}{{badge "muted" .StatusText}}{{else if eq .Status "weighed"}}{{badge "warn" .StatusText}}{{else}}{{badge "info" .StatusText}}{{end}}{{end}}
+
+{{define "lotstate"}}{{if .Expired}}{{badge "bad" "Expired"}}{{else if eq .Lot.Status "released"}}{{badge "good" "Released"}}{{else if eq .Lot.Status "blocked"}}{{badge "bad" "Blocked"}}{{else}}{{badge "warn" "Quarantine"}}{{end}}{{end}}
+
+{{define "history"}}
+<h2>History</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}

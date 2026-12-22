@@ -1,0 +1,5 @@
+{{define "content"}}
+<h1>{{if .D.Editing}}Edit booth{{else}}Add a booth{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}</div>
+{{if .D.Editing}}{{checkbox .D.F "active" "In use"}}{{end}}<div class="actions"><button type="submit">Save</button><a href="/equipment">Cancel</a></div></form>
+{{end}}

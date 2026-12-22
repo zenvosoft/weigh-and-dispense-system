@@ -1,0 +1,5 @@
+{{define "content"}}{{$d := .D}}{{$r := .D.Recipe}}
+<div class="page-head"><h1>{{$r.Label}} {{if not $r.Active}}{{badge "muted" "Not in use"}}{{end}}</h1>{{if can $ "supervisor"}}<div class="actions">{{if $r.Active}}<a class="button" href="/orders/new?recipe={{$r.ID}}">Order a batch</a>{{end}}<a class="button ghost" href="/recipes/{{$r.ID}}/edit">Edit</a></div>{{end}}</div>
+<p>Version {{$r.Version}}, makes {{.D.W $r.Size}}. {{if $r.Sequence}}The ingredients are added in this order.{{else}}The ingredients may be added in any order.{{end}}</p>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Ingredient</th><th class="num">Weight</th><th class="num">Share</th><th class="num">Tolerance</th><th>Allergens</th></tr></thead><tbody>{{range $i, $l := .D.Lines}}<tr><td>{{$d.Inc $i}}</td><td>{{.Material.Label}}{{if .Material.Critical}} {{badge "warn" "Second check"}}{{end}}</td><td class="num">{{$d.W .Kg}}</td><td class="num">{{printf "%.2f" .Share}} %</td><td class="num nowrap">−{{num .Material.Minus}} / +{{num .Material.Plus}} %</td><td>{{join .Material.Allergens ", "}}</td></tr>{{end}}</tbody></table></div>
+{{end}}

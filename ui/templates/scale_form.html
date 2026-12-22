@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>{{if .D.Editing}}Edit scale{{else}}Add a scale{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}{{choose .D.F "booth_id" "Booth" .D.Booths "required"}}{{choose .D.F "unit" "Unit of the display" .D.Units "required"}}</div>
+<p class="hint">Enter all weights below in the unit of the display.</p>
+<div class="form-grid">{{input .D.F "min" "Smallest net weight" "number" "required" "step=any" "min=0"}}{{input .D.F "max" "Highest weight" "number" "required" "step=any" "min=0"}}{{input .D.F "division" "Division" "number" "required" "step=any" "min=0"}}{{input .D.F "check_weight" "Test weight" "number" "required" "step=any" "min=0"}}{{input .D.F "check_tol" "Accepted difference in the check, ±" "number" "required" "step=any" "min=0"}}</div>
+{{checkbox .D.F "connected" "The scale sends its weights through the API. Typing is refused."}}{{if .D.Editing}}{{checkbox .D.F "active" "In use"}}{{end}}
+<p class="hint">The smallest net weight should come from your own test of the scale at its place, not only from its plate. A change of the weights needs a new check.</p>
+<div class="actions"><button type="submit">Save</button><a href="/equipment">Cancel</a></div></form>
+{{end}}
